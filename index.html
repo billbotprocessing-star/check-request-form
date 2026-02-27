@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Check Request Form</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f0f4f8;
+    min-height: 100vh;
+    padding: 40px 20px;
+    color: #2d3748;
+  }
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+    overflow: hidden;
+  }
+  .header {
+    background: linear-gradient(135deg, #1a365d, #2b6cb0);
+    color: white;
+    padding: 36px 40px 28px;
+    text-align: center;
+  }
+  .header h1 { font-size: 1.8rem; font-weight: 700; letter-spacing: 0.5px; }
+  .header p { margin-top: 6px; opacity: 0.85; font-size: 0.95rem; }
+  .form-body { padding: 36px 40px; }
+  .section-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #718096;
+    margin-bottom: 14px;
+    margin-top: 28px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 6px;
+  }
+  .section-label:first-child { margin-top: 0; }
+  .form-group { margin-bottom: 20px; }
+  label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #4a5568;
+    margin-bottom: 6px;
+  }
+  label span { color: #e53e3e; margin-left: 2px; }
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  textarea,
+  select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid #cbd5e0;
+    border-radius: 7px;
+    font-size: 0.95rem;
+    color: #2d3748;
+    background: #fafafa;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: #2b6cb0;
+    box-shadow: 0 0 0 3px rgba(43,108,176,0.12);
+    background: #fff;
+  }
+  textarea { resize: vertical; min-height: 80px; }
+  .amount-wrap { position: relative; }
+  .amount-wrap span {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #718096;
+    font-weight: 600;
+    font-size: 1rem;
+  }
+  .amount-wrap input { padding-left: 28px; }
+  .row { display: flex; gap: 16px; }
+  .row .form-group { flex: 1; }
+
+  /* File Upload */
+  .upload-area {
+    border: 2px dashed #90cdf4;
+    border-radius: 9px;
+    background: #ebf8ff;
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+    position: relative;
+  }
+  .upload-area:hover, .upload-area.drag-over {
+    background: #bee3f8;
+    border-color: #2b6cb0;
+  }
+  .upload-area input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    border: none; background: none; padding: 0;
+  }
+  .upload-icon { font-size: 2rem; margin-bottom: 8px; }
+  .upload-area p { color: #2b6cb0; font-weight: 600; font-size: 0.95rem; }
+  .upload-area small { color: #718096; font-size: 0.8rem; }
+  .file-list { margin-top: 12px; }
+  .file-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #f7fafc; border: 1px solid #e2e8f0;
+    border-radius: 6px; padding: 8px 12px; margin-top: 8px; font-size: 0.875rem;
+  }
+  .file-item .file-name { color: #2d3748; font-weight: 500; }
+  .file-item .remove-btn {
+    background: none; border: none; color: #e53e3e; cursor: pointer;
+    font-size: 1.1rem; font-weight: 700; line-height: 1; padding: 0 4px;
+  }
+
+  .submit-btn {
+    width: 100%;
+    margin-top: 30px;
+    padding: 14px;
+    background: linear-gradient(135deg, #1a365d, #2b6cb0);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .submit-btn:hover { opacity: 0.92; }
+  .submit-btn:active { transform: scale(0.99); }
+  .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  /* Toast */
+  #toast {
+    display: none;
+    position: fixed;
+    bottom: 30px; left: 50%; transform: translateX(-50%);
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    z-index: 9999;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    animation: fadeIn 0.3s;
+  }
+  #toast.success { background: #276749; color: #fff; }
+  #toast.error { background: #c53030; color: #fff; }
+  @keyframes fadeIn { from { opacity:0; bottom: 20px; } to { opacity:1; bottom: 30px; } }
+
+  @media (max-width: 560px) {
+    .form-body { padding: 24px 20px; }
+    .header { padding: 28px 20px; }
+    .row { flex-direction: column; gap: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>✉️ Check Request Form</h1>
+    <p>Complete all required fields and attach supporting documents.</p>
+  </div>
+
+  <div class="form-body">
+    <form id="checkRequestForm">
+
+      <!-- Requester Info -->
+      <div class="section-label">Requester Information</div>
+
+      <div class="row">
+        <div class="form-group">
+          <label>Name of Requester <span>*</span></label>
+          <input type="text" name="requester_name" placeholder="Full name" required>
+        </div>
+        <div class="form-group">
+          <label>Date <span>*</span></label>
+          <input type="date" name="request_date" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Association Name <span>*</span></label>
+        <input type="text" name="association_name" placeholder="e.g. Sunset Hills HOA" required>
+      </div>
+
+      <!-- Payment Details -->
+      <div class="section-label">Payment Details</div>
+
+      <div class="form-group">
+        <label>Payable To <span>*</span></label>
+        <input type="text" name="payable_to" placeholder="Individual or company name" required>
+      </div>
+
+      <div class="form-group">
+        <label>Payable Mailing Address <span>*</span></label>
+        <input type="text" name="address_street" placeholder="Street address" required style="margin-bottom:8px;">
+        <div class="row">
+          <input type="text" name="address_city" placeholder="City" required>
+          <input type="text" name="address_state" placeholder="State" required style="max-width:80px;">
+          <input type="text" name="address_zip" placeholder="ZIP" required style="max-width:100px;">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Amount <span>*</span></label>
+        <div class="amount-wrap">
+          <span>$</span>
+          <input type="number" name="amount" placeholder="0.00" min="0.01" step="0.01" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Notes / Purpose of Payment</label>
+        <textarea name="notes" placeholder="Describe the reason for this check request..."></textarea>
+      </div>
+
+      <!-- Attachments -->
+      <div class="section-label">Supporting Documents</div>
+
+      <div class="form-group">
+        <div class="upload-area" id="uploadArea">
+          <input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg" multiple>
+          <div class="upload-icon">📎</div>
+          <p>Click or drag & drop files here</p>
+          <small>Accepted formats: PDF, JPEG &nbsp;|&nbsp; Max 10MB per file</small>
+        </div>
+        <div class="file-list" id="fileList"></div>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">Submit Check Request</button>
+    </form>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const fileInput = document.getElementById('fileInput');
+  const fileList = document.getElementById('fileList');
+  const uploadArea = document.getElementById('uploadArea');
+  let selectedFiles = [];
+
+  fileInput.addEventListener('change', () => addFiles(fileInput.files));
+
+  uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('drag-over'); });
+  uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+  uploadArea.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadArea.classList.remove('drag-over');
+    addFiles(e.dataTransfer.files);
+  });
+
+  function addFiles(files) {
+    [...files].forEach(f => {
+      const ext = f.name.split('.').pop().toLowerCase();
+      if (!['pdf','jpg','jpeg'].includes(ext)) return showToast('Only PDF and JPEG files are allowed.', 'error');
+      if (f.size > 10 * 1024 * 1024) return showToast(`${f.name} exceeds 10MB limit.`, 'error');
+      if (selectedFiles.find(x => x.name === f.name && x.size === f.size)) return;
+      selectedFiles.push(f);
+    });
+    renderFileList();
+  }
+
+  function renderFileList() {
+    fileList.innerHTML = '';
+    selectedFiles.forEach((f, i) => {
+      const el = document.createElement('div');
+      el.className = 'file-item';
+      el.innerHTML = `<span class="file-name">📄 ${f.name} <span style="color:#718096;font-weight:400;">(${(f.size/1024).toFixed(1)} KB)</span></span>
+        <button class="remove-btn" type="button" onclick="removeFile(${i})">×</button>`;
+      fileList.appendChild(el);
+    });
+  }
+
+  function removeFile(i) {
+    selectedFiles.splice(i, 1);
+    renderFileList();
+  }
+
+  function fileToBase64(file) {
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result.split(',')[1]);
+      r.onerror = rej;
+      r.readAsDataURL(file);
+    });
+  }
+
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = type;
+    t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 4000);
+  }
+
+  // Set today's date as default
+  document.querySelector('input[name="request_date"]').valueAsDate = new Date();
+
+  document.getElementById('checkRequestForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Submitting…';
+
+    const fd = new FormData(e.target);
+    const data = {};
+    fd.forEach((v, k) => { data[k] = v; });
+
+    // Build full address
+    data.payable_mailing_address = `${data.address_street}, ${data.address_city}, ${data.address_state} ${data.address_zip}`;
+    delete data.address_street; delete data.address_city; delete data.address_state; delete data.address_zip;
+
+    // Encode attachments
+    if (selectedFiles.length > 0) {
+      data.attachments = await Promise.all(selectedFiles.map(async f => ({
+        filename: f.name,
+        type: f.type,
+        data: await fileToBase64(f)
+      })));
+    } else {
+      data.attachments = [];
+    }
+
+    try {
+      const res = await fetch('https://billbotprocessing.app.n8n.cloud/webhook/request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      if (res.ok) {
+        showToast('✅ Check request submitted successfully!', 'success');
+        e.target.reset();
+        selectedFiles = [];
+        renderFileList();
+        document.querySelector('input[name="request_date"]').valueAsDate = new Date();
+      } else {
+        throw new Error(`Server responded with ${res.status}`);
+      }
+    } catch (err) {
+      showToast(`❌ Submission failed: ${err.message}`, 'error');
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Submit Check Request';
+  });
+</script>
+</body>
+</html>
